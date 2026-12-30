@@ -1,0 +1,13 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.DS_Store
+tests
+.github
+README.md
+LICENSE
+ipreader.py
+.dockerignore
+Dockerfile

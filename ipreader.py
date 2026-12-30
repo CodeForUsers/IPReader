@@ -1,47 +1,51 @@
-"""
-IP Reader es una herramienta que permite leer y consultar información sobre una IP, 
-utilizando servicios externos de internet para obtener datos sobre la IP consultada.
+"""Consulta en terminal los datos públicos de una IPv4 o IPv6."""
 
-Autor: David Carreres Gómez
-Fecha: 18/05/2026
-Version: 1.0
+import argparse
+import sys
 
-"""
-from utils import validar_ip, consultar_ip
+from utils import consultar_ip, extraer_ficha, limpiar_ip, validar_ip
 
-# Inicio del programa
-# Solicitamos al usuario la dirección IP
-dir_ip = input("Introduce la dirección IP: ")
 
-# Validamos la dirección IP
-if not validar_ip(dir_ip):
-    print("La dirección IP no válida, asegúrate que es una IP v4 o v6 válida.")
-    exit()
+def imprimir_ficha(ficha):
+    print(ficha["ip"])
+    print()
+    print("Red")
+    print(f"  CIDR            {ficha['cidr']}")
+    print(f"  ASN             {ficha['asn']}")
+    print(f"  Proveedor       {ficha['proveedor']}")
+    print(f"  Organización    {ficha['organizacion']}")
+    print()
+    print("Ubicación")
+    print(f"  País            {ficha['pais']}")
+    print(f"  Ciudad          {ficha['ciudad']}")
+    print(f"  Zona horaria    {ficha['zona']}")
+    print(f"  Latitud         {ficha['latitud']}")
+    print(f"  Longitud        {ficha['longitud']}")
+    if ficha["sin_datos_publicos"]:
+        print()
+        print("Esta dirección no tiene ASN ni ubicación públicos.")
 
-# Consultamos a la API externa 
-datos, error = consultar_ip(dir_ip)
 
-if error:
-    print(f"\n{error}")
-    exit()
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Consulta CIDR, ASN y ubicación de una dirección IP."
+    )
+    parser.add_argument("ip", nargs="?", help="Dirección IPv4 o IPv6")
+    args = parser.parse_args(argv)
 
-# Imprimos los datos
-print(f"\n INFO OBTENIDA DE LA IP: {datos.get('ip', dir_ip)}\n")
+    ip = limpiar_ip(args.ip if args.ip is not None else input("IP: "))
+    if not validar_ip(ip):
+        print("Esa IP no es válida. Introduce una IPv4 o IPv6.", file=sys.stderr)
+        return 1
 
-network = datos.get('network', {})
-as_info = network.get('autonomous_system', {})
-location = datos.get('location', {})
+    datos, error = consultar_ip(ip)
+    if error:
+        print(error, file=sys.stderr)
+        return 1
 
-print(f"--- Red ---")
-print(f"CIDR: {network.get('cidr', 'No disponible')}")
-print(f"ASN: {as_info.get('asn', 'No disponible')}")
-print(f"Proveedor: {as_info.get('name', 'No disponible')}")
-print(f"Organización: {as_info.get('organization', 'No disponible')}")
+    imprimir_ficha(extraer_ficha(datos, ip))
+    return 0
 
-print(f"\n--- Ubicación ---")
-print(f"Pais: {location.get('country', 'No disponible')}")
-print(f"Ciudad: {location.get('city', 'No disponible')}")
-print(f"Zona Horaria: {location.get('timezone', 'No disponible')}")
-print(f"Latitud: {location.get('latitude', 'No disponible')}")
-print(f"Longitud: {location.get('longitude', 'No disponible')}")
 
+if __name__ == "__main__":
+    sys.exit(main())

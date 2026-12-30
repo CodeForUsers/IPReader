@@ -1,5 +1,7 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+.venv/
 venv/
-.streamlit/
+.streamlit/secrets.toml
+.DS_Store

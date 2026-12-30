@@ -1,89 +1,58 @@
-# 🌐 IP Reader
+# IP Reader
 
-[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
+Consulta datos públicos de una dirección IPv4 o IPv6: rango de red, ASN, operador y ubicación aproximada. Los datos salen de [ip.guide](https://ip.guide/).
 
-**IP Reader** es una herramienta elegante y sencilla escrita en Python que permite consultar información detallada sobre cualquier dirección IP (IPv4 o IPv6). Cuenta con una versión de terminal y una moderna interfaz web.
+Hay una versión de terminal y otra web con Streamlit.
 
----
+## Requisitos
 
-## ✨ Características
+- Python 3.9 o superior
 
-- 🔍 **Validación de IP:** Comprueba si la entrada es una dirección IPv4 o IPv6 válida.
-- 🌐 **Información de Red:** Obtiene el CIDR, ASN, nombre del proveedor y la organización.
-- 📍 **Geolocalización:** Muestra el país, ciudad, zona horaria y coordenadas (latitud y longitud).
-- 🗺️ **Mapa Interactivo:** Visualiza la ubicación de la IP en un mapa (en la versión web).
-- 🎨 **Interfaz Web:** Versión interactiva y visual con Streamlit.
-
----
-
-## 🚀 Instalación
-
-1. Clona este repositorio o descarga los archivos.
-2. Instala las dependencias necesarias ejecutando:
+## Instalación
 
 ```bash
+git clone https://github.com/CodeForUsers/IPReader.git
+cd IPReader
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
----
+## Terminal
 
-## 💻 Formas de Uso
-
-Esta herramienta se puede utilizar de dos formas:
-
-### 1. En la Terminal (Consola)
-Ejecuta el script básico:
 ```bash
-python3 ipreader.py
+python3 ipreader.py 8.8.8.8
 ```
-El programa te solicitará la IP y mostrará los resultados directamente en la consola.
 
-### 2. Interfaz Web (Streamlit)
-Ejecuta la aplicación web:
+Si no pasas la IP, el programa la pide.
+
+## Web
+
 ```bash
 streamlit run ipreader_app.py
 ```
-Esto abrirá una pestaña en tu navegador con una interfaz interactiva.
 
----
+## Pruebas
 
-## 🌐 Formas de Despliegue (Deploy)
-
-Si quieres que tu interfaz web esté accesible desde cualquier lugar, puedes desplegarla de forma sencilla:
-
-### Opción A: Streamlit Community Cloud (Recomendado y Gratuito)
-1. Sube tu código a un repositorio en **GitHub**.
-2. Entra en [share.streamlit.io](https://share.streamlit.io/) y regístrate con tu cuenta de GitHub.
-3. Haz clic en **"New app"**, selecciona tu repositorio, la rama y el archivo principal (`ipreader_app.py`).
-4. ¡Haz clic en **"Deploy"**! Tu app estará lista en un par de minutos con una URL pública.
-
-### Opción B: Docker (Para servidores propios)
-Puedes crear un archivo `Dockerfile` con el siguiente contenido:
-```dockerfile
-FROM python:3.9-slim
-WORKDIR /app
-COPY . .
-RUN pip install -r requirements.txt
-EXPOSE 8501
-CMD ["streamlit", "run", "ipreader_app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+```bash
+python3 -m unittest discover -s tests
 ```
-Luego construyes y corres el contenedor en tu servidor.
 
----
+## Docker
 
-## 🛠️ Tecnologías Utilizadas
+```bash
+docker build -t ipreader .
+docker run --rm -p 8501:8501 ipreader
+```
 
-- **Python 3**
-- **Biblioteca Requests:** Para las peticiones HTTP.
-- **Biblioteca ipaddress:** Para la validación de IPs.
-- **Streamlit:** Para la interfaz web.
-- **API:** [ip.guide](https://ip.guide/)
+Luego abre `http://localhost:8501`.
 
----
+## Notas
 
-## 👤 Autor
+- Las IP privadas o de loopback (`127.0.0.1`, `192.168.1.1`, `::1`) suelen no tener ASN ni ubicación. El programa lo indica y no se cae.
+- ip.guide a menudo deja la ciudad vacía. En ese caso verás `No disponible`.
+- La geolocalización es aproximada.
 
-- **Nombre:** David Carreres Gómez
-- **Fecha:** 18/05/2026
-- **Versión:** 1.0
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).
